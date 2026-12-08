@@ -41,6 +41,7 @@
   const REGION_COMPOSER = '[data-testid="v4-composer"]'
   const REGION_SETTINGS = '[data-testid="settings-page"]'
   const OWN_NODES = '#zmt-chrome,[data-zmt-brand],[data-composer-utility-rail]'
+  const TURN_SELECTOR = '[data-testid^="v4-row-"], [data-testid^="chat-assistant-history-content-"], [data-testid^="chat-user-history-content-"], [data-testid^="user-message"]'
 
   function syncTheme() {
     const dark = root.classList.contains('theme-zai-dark') || root.classList.contains('dark')
@@ -177,7 +178,8 @@
       set(layer, 'data-app-shell-main-content-layout', 'true')
       // renderer 靠 main 里存在 data-message-author-role 判断 route；逐条消息上的
       // 属性会被 React 重渲染剥掉，这里在稳定的内容层上放一个角色标记。
-      const hasTurn = m.querySelector('[data-testid^="chat-assistant-history-content-"], [data-testid^="chat-user-history-content-"], [data-testid^="user-message"]')
+      // 只认可见的 turn：新聊天页可能还挂着上一个会话的隐藏节点，不能因此误判成 thread。
+      const hasTurn = [...m.querySelectorAll(TURN_SELECTOR)].some((el) => el.getClientRects().length > 0)
       if (hasTurn) set(layer, 'data-message-author-role', 'assistant')
       else unset(layer, 'data-message-author-role')
     }
@@ -303,6 +305,24 @@
     return false
   }
 
+  function containsMain(nodes) {
+    for (const n of nodes) {
+      if (n.nodeType !== 1) continue
+      if (n.matches?.('main')) return true
+      if (n.querySelector?.('main')) return true
+    }
+    return false
+  }
+
+  function turnsTouched(nodes) {
+    for (const n of nodes) {
+      if (n.nodeType !== 1) continue
+      if (n.matches?.(TURN_SELECTOR)) return true
+      if (n.querySelector?.(TURN_SELECTOR)) return true
+    }
+    return false
+  }
+
   let scheduled = false
   function schedule() {
     if (scheduled) return
@@ -336,7 +356,7 @@
       }
       const region = regionOf(r.target)
       if (!region) {
-        if (r.type === 'childList' && addedAssistant(r.addedNodes)) {
+        if (r.type === 'childList' && (containsMain(r.addedNodes) || addedAssistant(r.addedNodes) || turnsTouched(r.addedNodes) || turnsTouched(r.removedNodes))) {
           dirty.main = true
           stats.regions.main++
           any = true
@@ -348,7 +368,7 @@
       else if (region === 'header') { dirty.header = true; stats.regions.header++ }
       else if (region === 'settings') { dirty.settings = true; stats.regions.settings++ }
       else if (region === 'composer') { dirty.composer = true; stats.regions.composer++ }
-      else if (r.type === 'childList' && addedAssistant(r.addedNodes)) { dirty.main = true; stats.regions.main++ }
+      else if (r.type === 'childList' && (containsMain(r.addedNodes) || addedAssistant(r.addedNodes) || turnsTouched(r.addedNodes) || turnsTouched(r.removedNodes))) { dirty.main = true; stats.regions.main++ }
       any = true
     }
     if (any) {
