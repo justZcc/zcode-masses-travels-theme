@@ -299,3 +299,29 @@ html[data-mt-enabled="true"] [data-workspace-conversation-frame] {
     --mt-ruler: none;
   }
 }
+
+/* 新聊天页：隐藏 ZCode 的时段问候，在星盘圆心放固定的「我们要构建什么？」 */
+html[data-mt-enabled="true"][data-mt-route="chat"] main p[class*="v4-draft-greeting-font-size"] {
+  visibility: hidden !important;
+}
+html[data-mt-enabled="true"] [data-zmt-greeting] {
+  display: none;
+}
+html[data-mt-enabled="true"][data-mt-route="chat"] [data-zmt-greeting] {
+  display: block;
+  position: fixed;
+  z-index: 12;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 0;
+  pointer-events: none;
+  white-space: nowrap;
+  text-align: center;
+  font-family: var(--mt-cn-serif);
+  font-weight: 600;
+  font-size: clamp(22px, 2.2vw, 32px);
+  letter-spacing: 4px;
+  line-height: 1.2;
+  color: var(--mt-ink);
+  text-shadow: 2px 1.4px 0 color-mix(in srgb, var(--mt-cobalt) 34%, transparent);
+}

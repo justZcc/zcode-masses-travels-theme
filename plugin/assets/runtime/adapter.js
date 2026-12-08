@@ -194,6 +194,35 @@
     }
   }
 
+  // 新聊天问候：隐藏 ZCode 的时段问候，在星盘圆心覆写固定的「我们要构建什么？」。
+  function greeting() {
+    const active = root.getAttribute('data-mt-route') === 'chat'
+    const main = document.querySelector('main[data-app-shell-main-surface]')
+    let el = document.getElementById('zmt-greeting')
+    if (!active || !main) {
+      if (el) el.remove()
+      return
+    }
+    if (!el) {
+      el = document.createElement('div')
+      el.id = 'zmt-greeting'
+      el.setAttribute('data-zmt-greeting', 'true')
+      el.textContent = '我们要构建什么？'
+      document.body.appendChild(el)
+    }
+    const r = main.getBoundingClientRect()
+    // 主题 chat 路由的星盘背景：background-size:min(820px, 100% - 96px)，position:center 46%
+    const img = Math.min(820, Math.max(0, r.width - 96))
+    const cx = Math.round(r.left + r.width / 2)
+    const cy = Math.round(r.top + (r.height - img) * 0.46 + img / 2)
+    if (el._zmtX !== cx || el._zmtY !== cy) {
+      el.style.left = cx + 'px'
+      el.style.top = cy + 'px'
+      el._zmtX = cx
+      el._zmtY = cy
+    }
+  }
+
   // 新聊天页：原版是问候居中、输入区贴底；ZCode 原生把输入区居中，会挡住星盘。
   function chatLayout() {
     const region = document.querySelector(REGION_COMPOSER)
@@ -388,6 +417,7 @@
     if (all || dirty.main) main()
     if (all || dirty.composer) composer()
     if (all || dirty.header || dirty.composer) chatLayout()
+    if (all || dirty.main || dirty.sidebar || dirty.header) greeting()
     if (all || dirty.settings) settings()
     dirty.sidebar = dirty.header = dirty.main = dirty.composer = dirty.settings = dirty.full = false
     stats.syncMsLast = Math.round((performance.now() - t0) * 10) / 10
@@ -401,7 +431,7 @@
     attributes: true,
     attributeFilter: ['class', 'aria-expanded', 'data-active-section', 'data-mt-route', 'data-theme', 'data-mt-enabled'],
   })
-  window.addEventListener('resize', schedule)
+  window.addEventListener('resize', () => { dirty.full = true; schedule() })
   sync(true)
   window[KEY] = { sync, schedule, observer, stats }
 })()
