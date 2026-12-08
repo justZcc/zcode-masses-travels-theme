@@ -1,0 +1,301 @@
+/* ZCode 宿主布局修正：
+   Codex 是「全宽 36px chrome + 侧栏/标题行 + OPERATION 带」；
+   ZCode 没有 chrome，这里补一条 fixed 全宽条，并把窗口内容整体下移 36px。 */
+
+html[data-mt-enabled="true"] [data-mt-content] {
+  padding-top: 0 !important;
+}
+
+html[data-mt-enabled="true"] [data-mt-titlebar] {
+  position: relative;
+  flex: none;
+}
+
+/* 窗口内容让出顶部 36px 给 chrome */
+html[data-mt-enabled="true"] [data-desktop-window-frame] {
+  padding-top: 36px;
+}
+/* 设置页自己用了 h-screen，减掉 chrome 的高度避免底部被裁 */
+html[data-mt-enabled="true"] [data-testid="settings-page"] {
+  height: calc(100dvh - 36px) !important;
+}
+
+/* —— 全宽 chrome —— */
+html[data-mt-enabled="true"] #zmt-chrome {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 36px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 150px 0 112px;
+  background: var(--mt-chrome);
+  color: var(--mt-ink);
+  pointer-events: none;
+}
+/* 只有这条透明带负责拖动，其余区域让原生按钮接收点击 */
+html[data-mt-enabled="true"] #zmt-drag {
+  position: absolute;
+  left: 100px;
+  right: 420px;
+  top: 0;
+  height: 36px;
+  pointer-events: auto;
+  -webkit-app-region: drag;
+}
+html[data-mt-enabled="true"] #zmt-chrome::after {
+  display: block;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background:
+    linear-gradient(var(--mt-cobalt), var(--mt-cobalt)) 14px 100% / 86px 3px no-repeat,
+    linear-gradient(var(--mt-line-strong), var(--mt-line-strong)) 0 100% / 100% 1px no-repeat;
+}
+html[data-mt-enabled="true"] #zmt-chrome [data-mt-decoration] {
+  height: 36px;
+}
+html[data-mt-enabled="true"] #zmt-chrome [data-mt-decoration="project"] {
+  /* 保持 block：原版的 text-overflow:ellipsis 只在块容器上生效；改成 flex 会硬裁文字 */
+  display: block;
+  height: 36px;
+  line-height: 36px;
+}
+/* 原版在 <=1100px 隐藏项目说明；上面的规则优先级更高，这里补回来 */
+@media (max-width: 1100px) {
+  html[data-mt-enabled="true"] #zmt-chrome [data-mt-decoration="project"] {
+    display: none;
+  }
+}
+html[data-mt-enabled="true"] #zmt-chrome [data-mt-decoration="client"] {
+  position: absolute;
+  right: 154px;
+  top: 9px;
+  margin-left: 0;
+  height: auto;
+}
+
+/* 原生左上角按钮（Z / 后退 / 前进）不搬 DOM，用 fixed 贴到 chrome 左端 */
+html[data-mt-enabled="true"] [class*="topoverlayer"] {
+  position: fixed !important;
+  left: 0 !important;
+  top: 0 !important;
+  height: 36px !important;
+  width: auto !important;
+  z-index: 60 !important;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+}
+html[data-mt-enabled="true"] [class*="topoverlayer"] > div,
+html[data-mt-enabled="true"] [class*="topoverlayer"] button {
+  pointer-events: auto !important;
+  height: 36px !important;
+  padding-left: 6px !important;
+  margin-left: 0 !important;
+}
+
+/* 原生窗口按钮不搬 DOM，用 fixed 贴到 chrome 右端。
+   只在非设置页固定 header 那份；设置页保留原生布局，否则会被设置页盖成“看不见但能点”。 */
+html[data-mt-enabled="true"]:not(:has([data-testid="settings-page"])) [data-testid="desktop-window-controls"] {
+  position: fixed !important;
+  right: 0 !important;
+  top: 0 !important;
+  height: 36px !important;
+  z-index: 60 !important;
+  padding-right: 4px;
+}
+html[data-mt-enabled="true"]:not(:has([data-testid="settings-page"])) [data-testid="desktop-window-controls"] button {
+  height: 32px !important;
+}
+
+/* 侧栏顶部的 ZCode 品牌（Codex 原版是 "Codex"） */
+html[data-mt-enabled="true"] [data-zmt-brand] {
+  height: 48px;
+  display: flex;
+  align-items: center;
+  padding-left: 20px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--mt-ink);
+}
+
+/* 原生标题/路径按钮跟随纸页颜色 */
+html[data-mt-enabled="true"] [data-mt-chrome] [data-testid="workspace-path"],
+html[data-mt-enabled="true"] [data-mt-chrome] [data-testid="workspace-title"] {
+  color: var(--mt-muted);
+}
+
+/* location rail 的布局（display 交给 CSS，避免内联样式盖掉 thread/settings 的隐藏规则） */
+html[data-mt-enabled="true"] [data-composer-utility-rail] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 6px;
+}
+html[data-mt-enabled="true"] [data-composer-utility-rail] [data-testid="composer-workspace-trigger"] {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+/* 会话页/设置页不显示 location rail */
+html[data-mt-enabled="true"][data-mt-route="thread"] [data-composer-utility-rail],
+html[data-mt-enabled="true"][data-mt-route="settings"] [data-composer-utility-rail] {
+  display: none !important;
+}
+
+/* 设置页标题上方的 § 眉标需要空间 */
+html[data-mt-enabled="true"] [data-mt-surface="settings"] [data-mt-heading] {
+  margin-top: 14px;
+}
+
+/* 新聊天页原版没有标题行：把 header 高度压到 0，但保留它右侧的原生按钮，
+   让这些按钮以 fixed 浮进 chrome 右侧（不丢功能，也不占一行）。 */
+html[data-mt-enabled="true"][data-mt-route="chat"] [data-testid="workspace-header"] {
+  height: 0 !important;
+  min-height: 0 !important;
+  border: 0 !important;
+  overflow: visible !important;
+  display: flex !important;
+}
+html[data-mt-enabled="true"][data-mt-route="chat"] [data-testid="workspace-header"] > div {
+  height: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: visible !important;
+}
+html[data-mt-enabled="true"][data-mt-route="chat"] [data-testid="workspace-header"] > div > div:first-child {
+  display: none !important;
+}
+html[data-mt-enabled="true"][data-mt-route="chat"] [data-testid="workspace-header"] > div > div:last-child {
+  position: fixed !important;
+  top: 0 !important;
+  right: 300px !important;
+  height: 36px !important;
+  z-index: 60 !important;
+  align-items: center;
+  background: transparent;
+}
+
+/* 输入框：主题的裁切框画在内层面板上；外层定位壳不要自己的背景/圆角/阴影，
+   否则会在裁切框里再套一个原生圆角面板。 */
+html[data-mt-enabled="true"] [data-composer-surface-variant] > .chat-composer-input-surface {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+html[data-mt-enabled="true"] [data-composer-body] {
+  border-color: transparent !important;
+}
+
+/* ZCode 的 Markdown 重置把 h1-h3 压成正文大小/常规字重；
+   补回原版回复标题的层级（衬线+套印阴影由主题提供）。 */
+html[data-mt-enabled="true"] main :is([class*="MarkdownRoot-"], [class*="space-y-4"][class*="whitespace-normal"]) :is(h1, h2, h3) {
+  font-family: var(--mt-cn-serif);
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: var(--mt-ink);
+}
+html[data-mt-enabled="true"] main :is([class*="MarkdownRoot-"], [class*="space-y-4"][class*="whitespace-normal"]) h1 {
+  font-size: 1.6em;
+  margin: 1.1em 0 0.45em;
+}
+html[data-mt-enabled="true"] main :is([class*="MarkdownRoot-"], [class*="space-y-4"][class*="whitespace-normal"]) h2 {
+  font-size: 1.35em;
+  margin: 1.1em 0 0.45em;
+  text-shadow: 1.2px 0.8px 0 color-mix(in srgb, var(--mt-cobalt) 28%, transparent);
+}
+html[data-mt-enabled="true"] main :is([class*="MarkdownRoot-"], [class*="space-y-4"][class*="whitespace-normal"]) h3 {
+  font-size: 1.15em;
+  margin: 1em 0 0.4em;
+}
+html[data-mt-enabled="true"] main :is([class*="MarkdownRoot-"], [class*="space-y-4"][class*="whitespace-normal"]) :is(h1, h2, h3):first-child {
+  margin-top: 0;
+}
+
+/* 行迹带的大字在 Windows 上会落到 Georgia：它是 oldstyle 数字，
+   4 会比字母低一截。优先用带 lining figures 的衬线，并显式开启 lnum。 */
+html[data-mt-enabled="true"] [data-mt-decoration="channel"] strong {
+  font-family: "Bodoni MT", "Bodoni 72", Didot, "Didot LT STD", "Times New Roman", Georgia, serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* 新聊天页：输入区贴底（问候仍由 ZCode 的 ::before 撑在中间），不再压住星盘。 */
+html[data-mt-enabled="true"][data-mt-route="chat"] [data-zmt-chat-col] {
+  position: relative;
+}
+html[data-mt-enabled="true"][data-mt-route="chat"] [data-zmt-composer-dock] {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 16px;
+  margin-top: 0;
+  z-index: 20;
+}
+
+/* 分组视图的组头：颜色按钮自带 rounded-full，会把六边形 mask 裁成圆点；
+   去掉圆角并确保项目名走主题的粗体。 */
+html[data-mt-enabled="true"] [data-testid="task-group-menu"] [data-sidebar-project-drop-zone="project-icon"] {
+  border-radius: 0 !important;
+}
+html[data-mt-enabled="true"] [data-testid="task-group-menu"] [data-marquee-content] {
+  font-weight: 600;
+  color: var(--mt-ink);
+}
+
+/* 分组头的颜色按钮自带圆点，mask 在部分情况下被圆角/子元素吃掉；
+   直接用 clip-path 画六边形，保证和项目视图的作战节点一致。 */
+html[data-mt-enabled="true"] [data-testid="task-group-menu"] [data-testid="task-group-color-trigger"] {
+  width: 14px !important;
+  height: 14px !important;
+  background-color: var(--mt-cobalt) !important;
+  border-radius: 0 !important;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+html[data-mt-enabled="true"] [data-testid="task-group-menu"] [data-testid="task-group-color-trigger"] > * {
+  display: none !important;
+}
+
+/* 分组视图的组头按“分区大标题”呈现，和项目视图的「项目 § 01」一致 */
+html[data-mt-enabled="true"] [data-testid="task-group-menu"] [data-testid="task-group-color-trigger"] {
+  display: none !important;
+}
+html[data-mt-enabled="true"] [data-mt-section][data-testid="task-group-menu"] [data-mt-grouptitle] {
+  font-family: var(--mt-cn-serif);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  color: var(--mt-ink);
+}
+/* 分区规则本意是给标题 span 上衬线，但组头里唯一的直接 span 是计数徽标，这里还原它 */
+html[data-mt-enabled="true"] [data-mt-section][data-testid="task-group-menu"] > span {
+  font-family: inherit !important;
+  font-size: 12px;
+  font-weight: 400 !important;
+  letter-spacing: normal !important;
+  color: var(--mt-muted, #6a6f73);
+}
+/* § 编号让开右侧的计数和 + */
+html[data-mt-enabled="true"] [data-mt-section][data-testid="task-group-menu"]::after {
+  right: 62px;
+}
+
+/* 会话主面板原生是 rounded-l-md（左上/左下圆角），主题里其余三角都是直角，统一去掉 */
+html[data-mt-enabled="true"] [data-workspace-conversation-frame] {
+  border-radius: 0 !important;
+}
+
+/* 窄窗时右侧 Y 标尺会压到正文；<=900px 去掉标尺层，保留纸页/网点 */
+@media (max-width: 900px) {
+  html[data-mt-enabled="true"] [data-mt-surface="main"] {
+    --mt-ruler: none;
+  }
+}

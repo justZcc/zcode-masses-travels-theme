@@ -1,0 +1,10 @@
+Masses' Travels Theme — ZCode port
+=================================
+
+Original theme: FriksD/masses-travels-codex-theme (MIT)
+Copyright (c) 2026 Masses' Travels Codex Theme contributors
+Portions copyright (c) 2026 Galaxy-2001 (Rhine Lab Codex Theme, MIT)
+
+This pack keeps runtime/theme.css and runtime/renderer.js byte-identical to
+the original MIT-licensed project; the ZCode host adapter, installer and
+packaging are added by this port. See LICENSE for the full MIT text.

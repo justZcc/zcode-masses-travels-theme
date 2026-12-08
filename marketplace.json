@@ -1,0 +1,22 @@
+{
+  "name": "zcode-mt-local",
+  "owner": {
+    "name": "local"
+  },
+  "plugins": [
+    {
+      "name": "zcode-mt-theme",
+      "source": "./plugin",
+      "version": null,
+      "description": "《众生行记》主题（Codex 版移植到 ZCode）：纸页/钴蓝、圣堂星盘、OPERATION 行迹条、六边形节点、输入框裁切框",
+      "displayName": "Masses' Travels Theme",
+      "displayName_i18n": {
+        "zh-CN": "众生行记主题"
+      },
+      "description_i18n": {
+        "zh-CN": "把 Codex 的众生行记主题完整移植到 ZCode：浅色纸页/深色夜曲、圣堂星盘 20 秒黄金分割拆分、三页全套装饰"
+      },
+      "category": "utilities"
+    }
+  ]
+}

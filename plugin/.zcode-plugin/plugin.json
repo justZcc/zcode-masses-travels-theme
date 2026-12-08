@@ -1,0 +1,19 @@
+{
+  "name": "zcode-mt-theme",
+  "version": "0.2.0",
+  "description": "《众生行记》主题的 ZCode 移植：原版 theme.css/renderer.js + 宿主适配层，app.asar 追加式补丁，可还原。",
+  "author": {
+    "name": "local port"
+  },
+  "license": "MIT",
+  "commands": "./commands",
+  "skills": "./skills",
+  "mcpServers": {
+    "zcode-mt-theme": {
+      "command": "node",
+      "args": [
+        "${ZCODE_PLUGIN_ROOT}/lib/mcp-server.mjs"
+      ]
+    }
+  }
+}

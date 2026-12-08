@@ -1,0 +1,76 @@
+/* ZCode ↔ 众生行记主题的 token 桥。
+   主题只定义 --mt-*；这里把 ZCode 自己的语义 token 接到 --mt-* 上，
+   让原生面板、按钮、输入框也跟着纸页/钴蓝走。 */
+html[data-mt-enabled="true"] {
+  --app-shell-titlebar-height: 48px;
+  --app-shell-header-height: 48px;
+  --height-toolbar: 48px;
+
+  --color-background: var(--mt-paper);
+  --color-background-alt: color-mix(in srgb, var(--mt-paper) 92%, var(--mt-ink));
+  --color-background-win-alt: var(--mt-paper);
+  --color-foreground: var(--mt-ink);
+  --color-foreground-subtlest: var(--mt-muted);
+  --color-foreground-subtle: var(--mt-muted);
+
+  --color-border: var(--mt-line);
+  --color-border-hover: var(--mt-line-strong);
+  --color-hover: var(--mt-hover);
+  --color-selected: color-mix(in srgb, var(--mt-cobalt) 12%, transparent);
+  --color-resize-handle: var(--mt-line-strong);
+
+  --color-header: var(--mt-chrome);
+  --color-panel: var(--mt-panel);
+  --color-sidebar: var(--mt-sidebar);
+  --color-surface: color-mix(in srgb, var(--mt-ink) 4%, transparent);
+  --color-surface-hover: var(--mt-hover);
+  --color-menu: var(--mt-panel);
+  --color-menu-hover: var(--mt-hover);
+
+  --color-user-message-bubble: color-mix(in srgb, var(--mt-ink) 6%, transparent);
+  --color-markdown-inline-code: color-mix(in srgb, var(--mt-ink) 7%, transparent);
+  --color-tag: var(--mt-tag);
+
+  --color-card: var(--mt-panel);
+  --color-card-selected: color-mix(in srgb, var(--mt-cobalt) 8%, var(--mt-panel));
+  --color-card-border: var(--mt-line);
+  --color-popover: var(--mt-panel);
+  --color-popover-foreground: var(--mt-ink);
+  --color-popover-border: var(--mt-line);
+
+  --color-input: var(--mt-panel);
+  --color-input-focused: var(--mt-panel);
+  --color-input-border: var(--mt-line);
+  --color-input-border-hover: var(--mt-line-strong);
+  --color-input-border-focused: var(--mt-cobalt);
+
+  --color-primary: var(--mt-cobalt);
+  --color-primary-foreground: #fff;
+  --color-secondary: color-mix(in srgb, var(--mt-ink) 8%, transparent);
+  --color-accent: color-mix(in srgb, var(--mt-cobalt) 12%, transparent);
+  --color-brand: var(--mt-ink);
+  --color-ring: color-mix(in srgb, var(--mt-cobalt) 45%, transparent);
+
+  --color-terminal-bg: var(--mt-paper);
+  --color-terminal-fg: var(--mt-ink);
+  --color-terminal-cursor: var(--mt-cobalt);
+  --color-terminal-selection: color-mix(in srgb, var(--mt-cobalt) 20%, transparent);
+}
+
+/* 原生面板的圆角由 overrides.css 统一处理（四角直角），这里只接边框/底色 */
+html[data-mt-enabled="true"] [data-workspace-conversation-frame="true"] {
+  border-color: var(--mt-line);
+  background: var(--mt-paper);
+}
+
+/* ZCode 侧栏的分区标题与项目行：
+   让原生节点也继承纸页的颜色，细节由主题的 data-mt-* 规则接管 */
+html[data-mt-enabled="true"] [data-app-action-sidebar-section-toggle] {
+  color: var(--mt-ink);
+}
+html[data-mt-enabled="true"] [data-app-action-sidebar-project-row] [data-sidebar-project-drop-zone="project-icon"] {
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  flex: none;
+}
