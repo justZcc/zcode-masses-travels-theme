@@ -300,23 +300,32 @@ html[data-mt-enabled="true"] [data-workspace-conversation-frame] {
   }
 }
 
-/* 新聊天页：隐藏 ZCode 的时段问候，在星盘圆心放固定的「我们要构建什么？」 */
+/* 新聊天页：直接覆写 ZCode 原生问候 <p>，文案/位置都挂在它身上。
+   这样进入会话时 <p> 消失、回到新聊天时 <p> 出现，不依赖 JS 的异步增删。 */
 html[data-mt-enabled="true"][data-mt-route="chat"] main p[class*="v4-draft-greeting-font-size"] {
+  position: fixed !important;
+  left: var(--zmt-greet-x, 50%);
+  top: var(--zmt-greet-y, 46%);
+  transform: translate(-50%, -50%);
+  z-index: 12;
+  margin: 0 !important;
+  padding: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: visible !important;
+  font-size: 0 !important;
+  line-height: 1 !important;
+  color: transparent !important;
+  text-align: center;
+}
+html[data-mt-enabled="true"][data-mt-route="chat"] main p[class*="v4-draft-greeting-font-size"] > * {
   visibility: hidden !important;
 }
-html[data-mt-enabled="true"] [data-zmt-greeting] {
-  display: none;
-}
-html[data-mt-enabled="true"][data-mt-route="chat"] [data-zmt-greeting] {
+html[data-mt-enabled="true"][data-mt-route="chat"] main p[class*="v4-draft-greeting-font-size"]::after {
+  content: "我们要构建什么？";
   display: block;
-  position: fixed;
-  z-index: 12;
-  transform: translate(-50%, -50%);
-  margin: 0;
-  padding: 0;
-  pointer-events: none;
-  white-space: nowrap;
-  text-align: center;
   font-family: var(--mt-cn-serif);
   font-weight: 600;
   font-size: clamp(22px, 2.2vw, 32px);

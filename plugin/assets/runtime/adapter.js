@@ -42,6 +42,8 @@
   const REGION_SETTINGS = '[data-testid="settings-page"]'
   const OWN_NODES = '#zmt-chrome,[data-zmt-brand],[data-composer-utility-rail]'
   const TURN_SELECTOR = '[data-testid^="v4-row-"], [data-testid^="chat-assistant-history-content-"], [data-testid^="chat-user-history-content-"], [data-testid^="user-message"]'
+  const GREETING_SELECTOR = '[class*="v4-draft-greeting-font-size"]'
+  const ROUTE_SELECTOR = TURN_SELECTOR + ', ' + GREETING_SELECTOR
 
   function syncTheme() {
     const dark = root.classList.contains('theme-zai-dark') || root.classList.contains('dark')
@@ -178,8 +180,11 @@
       set(layer, 'data-app-shell-main-content-layout', 'true')
       // renderer 靠 main 里存在 data-message-author-role 判断 route；逐条消息上的
       // 属性会被 React 重渲染剥掉，这里在稳定的内容层上放一个角色标记。
-      // 只认可见的 turn：新聊天页可能还挂着上一个会话的隐藏节点，不能因此误判成 thread。
-      const hasTurn = [...m.querySelectorAll(TURN_SELECTOR)].some((el) => el.getClientRects().length > 0)
+      // 新聊天页有问候语，会话页没有。只量问候语一个元素（不扫上千个虚拟化 turn），
+      // 避免进入长会话时 getClientRects 把主线程锁死。
+      const greetingEl = m.querySelector(GREETING_SELECTOR)
+      const hasGreeting = !!greetingEl && greetingEl.getClientRects().length > 0
+      const hasTurn = !hasGreeting && !!m.querySelector(TURN_SELECTOR)
       if (hasTurn) set(layer, 'data-message-author-role', 'assistant')
       else unset(layer, 'data-message-author-role')
     }
@@ -194,33 +199,28 @@
     }
   }
 
-  // 新聊天问候：隐藏 ZCode 的时段问候，在星盘圆心覆写固定的「我们要构建什么？」。
+  // 新聊天问候：文案和定位都挂在 ZCode 原生问候 <p> 上（CSS 用 ::after 覆写），
+  // 这样它天然跟随页面出现/消失，不依赖 JS 异步创建或移除覆盖层。
   function greeting() {
-    const active = root.getAttribute('data-mt-route') === 'chat'
+    const p = document.querySelector('main p[class*="v4-draft-greeting-font-size"]')
+    if (!p) return
     const main = document.querySelector('main[data-app-shell-main-surface]')
-    let el = document.getElementById('zmt-greeting')
-    if (!active || !main) {
-      if (el) el.remove()
-      return
-    }
-    if (!el) {
-      el = document.createElement('div')
-      el.id = 'zmt-greeting'
-      el.setAttribute('data-zmt-greeting', 'true')
-      el.textContent = '我们要构建什么？'
-      document.body.appendChild(el)
-    }
+    if (!main) return
     const r = main.getBoundingClientRect()
     // 主题 chat 路由的星盘背景：background-size:min(820px, 100% - 96px)，position:center 46%
     const img = Math.min(820, Math.max(0, r.width - 96))
     const cx = Math.round(r.left + r.width / 2)
-    const cy = Math.round(r.top + (r.height - img) * 0.46 + img / 2)
-    if (el._zmtX !== cx || el._zmtY !== cy) {
-      el.style.left = cx + 'px'
-      el.style.top = cy + 'px'
-      el._zmtX = cx
-      el._zmtY = cy
+    const cy = Math.round(r.top + (r.height - img) * 0.46 + img / 2 - img * 0.05)
+    if (p._zmtX !== cx) {
+      p.style.setProperty('--zmt-greet-x', cx + 'px')
+      p._zmtX = cx
     }
+    if (p._zmtY !== cy) {
+      p.style.setProperty('--zmt-greet-y', cy + 'px')
+      p._zmtY = cy
+    }
+    // 清掉旧版本注入的覆盖层
+    document.getElementById('zmt-greeting')?.remove()
   }
 
   // 新聊天页：原版是问候居中、输入区贴底；ZCode 原生把输入区居中，会挡住星盘。
@@ -346,8 +346,8 @@
   function turnsTouched(nodes) {
     for (const n of nodes) {
       if (n.nodeType !== 1) continue
-      if (n.matches?.(TURN_SELECTOR)) return true
-      if (n.querySelector?.(TURN_SELECTOR)) return true
+      if (n.matches?.(ROUTE_SELECTOR)) return true
+      if (n.querySelector?.(ROUTE_SELECTOR)) return true
     }
     return false
   }
